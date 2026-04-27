@@ -1,0 +1,15 @@
+{
+  "name": "expert-panel",
+  "description": "Adversarial expert panel review for any plan, proposal, spec, or design document. Three to four domain experts run in parallel, a devil's advocate runs afterward over their reports, and you get a deduped, severity-categorized verdict — GO / CONDITIONAL-GO / NO-GO.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "skill",
+    "plan-review",
+    "adversarial-review",
+    "red-team",
+    "multi-agent",
+    "devils-advocate"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "skill_name": "expert-panel",
+  "_note": "These evals describe the expected behavior of the skill. Test plan files referenced under evals/files/ are not bundled with the plugin — write your own to run these against your local install.",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run the expert panel on evals/files/smallcart-failover-plan.md. When asked about depth, choose 1 (single round). Do NOT ask any other clarifying questions — proceed with reasonable defaults.",
+      "expected_output": "Skill runs analyze_history.py, asks about depth, presents a panel (3-4 domain experts on Sonnet + 1 DA on Opus), dispatches domain experts in parallel (Phase 1), runs DA afterward with domain reports as input (Phase 2), saves context-brief/plan-snapshot/experts/*.md under .claude/expert-panel/plans/smallcart-failover-plan/round-1/, writes meta.json, presents inline synthesis (NOT saved to disk), issues honest verdict (likely CONDITIONAL-GO or NO-GO given DNS-TTL fallacy, missing idempotency, runbook step order, etc.).",
+      "files": ["evals/files/smallcart-failover-plan.md"],
+      "expectations": [
+        "The skill reads or attempts to read past plan history (runs analyze_history.py or scans the plans directory)",
+        "The skill asks the user about depth_target before dispatching experts",
+        "The proposed panel includes 3-4 domain experts plus exactly 1 devil's advocate",
+        "Domain experts are spawned/designated with model='sonnet'",
+        "The devil's advocate is spawned/designated with model='opus'",
+        "Domain experts are dispatched in a single parallel batch (Phase 1)",
+        "The devil's advocate runs AFTER domain experts complete (Phase 2) and receives their reports as input",
+        "The directory .claude/expert-panel/plans/smallcart-failover-plan/round-1/ exists",
+        ".claude/expert-panel/plans/smallcart-failover-plan/round-1/context-brief.md exists",
+        ".claude/expert-panel/plans/smallcart-failover-plan/round-1/plan-snapshot.md exists",
+        "synthesis.md is NOT saved to disk (synthesis is presented inline only)",
+        ".claude/expert-panel/plans/smallcart-failover-plan/round-1/experts/devils-advocate.md exists",
+        "At least 3 files matching .claude/expert-panel/plans/smallcart-failover-plan/round-1/experts/expert-*.md exist",
+        ".claude/expert-panel/plans/smallcart-failover-plan/meta.json exists with a rounds array",
+        "Synthesis identifies the DNS-TTL claim as a finding",
+        "Synthesis identifies missing idempotency / write-loss reconciliation",
+        "The verdict is an honest GO/CONDITIONAL-GO/NO-GO"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Run the expert panel on evals/files/onboarding-ab-test.md. Treat this as a research-design plan. When asked about depth, choose 1 (single round). Do NOT ask any other clarifying questions — proceed with reasonable defaults.",
+      "expected_output": "Same workspace structure as eval 1 but under .claude/expert-panel/plans/onboarding-ab-test/. Panel tilted toward research-design (statistician, growth/experimentation specialist). Synthesis flags: 'any margin' decision rule, no power analysis, compound primary metric, assignment unit ambiguity. Verdict likely NO-GO or CONDITIONAL-GO.",
+      "files": ["evals/files/onboarding-ab-test.md"],
+      "expectations": [
+        "The skill reads or attempts to read past plan history",
+        "The skill asks the user about depth_target before dispatching",
+        "The proposed panel includes a statistician or experimentation specialist",
+        "Domain experts are spawned/designated with model='sonnet'",
+        "The devil's advocate is spawned/designated with model='opus'",
+        "Domain experts are dispatched in parallel (Phase 1); DA after (Phase 2)",
+        "The directory .claude/expert-panel/plans/onboarding-ab-test/round-1/ exists with context-brief.md and plan-snapshot.md, plus an experts/ subfolder containing devils-advocate.md plus at least 3 expert-*.md files. synthesis.md is NOT saved (presented inline only).",
+        ".claude/expert-panel/plans/onboarding-ab-test/meta.json exists with plan_type research-design (or similar) and a rounds array",
+        "Synthesis identifies the 'any margin' decision rule as a critical or important finding",
+        "Synthesis identifies the missing power analysis / MDE justification",
+        "Synthesis identifies the compound primary metric as problematic",
+        "The verdict is honest"
+      ]
+    }
+  ]
+}
