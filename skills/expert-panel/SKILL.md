@@ -43,6 +43,15 @@ folder: `.claude/expert-panel/plans/<plan-name>/`. This keeps each project's
 review history scoped to that project (the plugin itself ships read-only).
 The folder is created on first use.
 
+## Prerequisite — load `AskUserQuestion`
+
+This skill calls `AskUserQuestion` in Steps 0, 2, and 6. In recent Claude Code
+versions it is a *deferred* tool — its schema is not loaded by default and a
+direct call fails with `InputValidationError`. Before the first such step,
+call `ToolSearch` with `query: "select:AskUserQuestion"` to load the schema.
+If `ToolSearch` is unavailable or returns no match, use the inline fallback
+documented at each step (print the options, read the reply).
+
 ## Step 0 — Workspace and history
 
 1. **Plan name:** basename, strip extension, replace non-`[A-Za-z0-9_.-]` with `-`.
